@@ -1844,5 +1844,3 @@ Block Volumes remanescentes
 - ECK install: https://www.elastic.co/docs/deploy-manage/deploy/cloud-on-k8s/install-using-yaml-manifest-quickstart
 - Confluent Elasticsearch Sink Connector: https://docs.confluent.io/kafka-connectors/elasticsearch/current/overview.html
 - Confluent Elasticsearch Sink config reference: https://docs.confluent.io/kafka-connectors/elasticsearch/current/configuration_options.html
-- Referência de disclaimer e documentação de lab: https://github.com/rchafik/kafka
-- Referência de estrutura de laboratório OCI observability: https://github.com/KaioAmaralB/oci-simple-export-observability
