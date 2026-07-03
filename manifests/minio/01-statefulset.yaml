@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: minio
+  namespace: minio-lab
+  labels:
+    app.kubernetes.io/name: minio
+    app.kubernetes.io/part-of: minio-oke-observability-lab
+spec:
+  serviceName: minio-hl
+  podManagementPolicy: Parallel
+  replicas: 4
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: minio
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: minio
+        app.kubernetes.io/part-of: minio-oke-observability-lab
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: minio
+          image: quay.io/minio/minio:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - >-
+              minio server
+              --console-address ':9001'
+              http://minio-{0...3}.minio-hl.minio-lab.svc.cluster.local/data
+          ports:
+            - name: api
+              containerPort: 9000
+            - name: console
+              containerPort: 9001
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: minio-root
+                  key: MINIO_ROOT_USER
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: minio-root
+                  key: MINIO_ROOT_PASSWORD
+
+            # Apenas para o laboratório: OCI Management Agent Prometheus DataSource usa HTTP.
+            #Mantenha o serviço MinIO interno e restrito por controles de rede.
+            - name: MINIO_PROMETHEUS_AUTH_TYPE
+              value: public
+
+            - name: MINIO_AUDIT_KAFKA_ENABLE
+              value: "on"
+            - name: MINIO_AUDIT_KAFKA_BROKERS
+              valueFrom:
+                secretKeyRef:
+                  name: minio-audit-kafka
+                  key: MINIO_AUDIT_KAFKA_BROKERS
+            - name: MINIO_AUDIT_KAFKA_TOPIC
+              valueFrom:
+                secretKeyRef:
+                  name: minio-audit-kafka
+                  key: MINIO_AUDIT_KAFKA_TOPIC
+            - name: MINIO_AUDIT_KAFKA_TLS
+              value: "on"
+            - name: MINIO_AUDIT_KAFKA_SASL
+              value: "on"
+            - name: MINIO_AUDIT_KAFKA_SASL_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: minio-audit-kafka
+                  key: MINIO_AUDIT_KAFKA_SASL_USERNAME
+            - name: MINIO_AUDIT_KAFKA_SASL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: minio-audit-kafka
+                  key: MINIO_AUDIT_KAFKA_SASL_PASSWORD
+            - name: MINIO_AUDIT_KAFKA_SASL_MECHANISM
+              value: plain
+          readinessProbe:
+            httpGet:
+              path: /minio/health/cluster
+              port: api
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /minio/health/live
+              port: api
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 2
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 20Gi

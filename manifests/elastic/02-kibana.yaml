@@ -1,0 +1,16 @@
+apiVersion: kibana.k8s.elastic.co/v1
+kind: Kibana
+metadata:
+  name: elastic-lab
+  namespace: elastic-lab
+spec:
+  version: 8.19.17
+  count: 1
+  elasticsearchRef:
+    name: elastic-lab
+  http:
+    tls:
+      selfSignedCertificate:
+        # Apenas para o laboratório: desabilitado o HTTP TLS para simplificar a integração do OTel e do Kafka Connect.
+        # Não use essa configuração em produção.
+        disabled: true

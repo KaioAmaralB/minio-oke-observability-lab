@@ -1,0 +1,45 @@
+# Cross
+tenancy_ocid     = "<ALTERAR_TENANCY_OCID>"     # Ex.: ocid1.tenancy.oc1...
+user_ocid        = "<ALTERAR_USER_OCID>"        # Ex.: ocid1.user.oc1...
+fingerprint      = "<ALTERAR_FINGERPRINT>"      # Ex.: 36:f4:92:51:fa...
+private_key_path = "<ALTERAR_PRIVATE_KEY_PATH>" # Ex.: ~/.oci/config
+region           = "<ALTERAR_REGION>"           # Ex.: sa-saopaulo-1
+compartment_ocid = "ocid1.compartment.oc1..."   # Ex.: ocid1.compartment.oc1...
+project_name     = "minio-obs"
+freeform_tags = {
+  project     = "minio-obs"
+  environment = "demo"
+}
+
+# Networking
+vcn_cidr                  = "10.1.0.0/16"
+control_plane_subnet_cidr = "10.1.0.0/24"
+worker_subnet_cidr        = "10.1.10.0/24"
+lb_subnet_cidr            = "10.1.20.0/24"
+
+#IAM
+runtime_credentials_enabled = true # Se habilitado, o próprio Terraform irá criar as credeniciais e poderão ficar expostas no state do Terraform.
+service_user_email          = "<ALTERAR_E-MAIL_USUÁRIO_SERVIÇO>"
+minio_metrics_namespace     = "custom_minio"
+
+#Streaming
+stream_partitions      = 3
+stream_retention_hours = 24
+
+# Kubernetes
+kubernetes_version             = ""
+node_count                     = 2
+node_shape                     = "VM.Standard.E3.Flex"
+node_ocpus                     = 2
+node_memory_in_gbs             = 16
+node_image_id                  = ""
+node_image_name_filter         = ""
+ssh_public_key                 = ""
+pods_cidr                      = "10.244.0.0/16"
+services_cidr                  = "10.96.0.0/16"
+node_pool_os_type              = "OL8"
+node_pool_os_arch_override     = ""
+k8s_observability_namespace    = "observability"
+kafka_connect_service_account  = "kafka-connect-minio-logs"
+otel_collector_service_account = "otel-collector-minio-logs"
+mgmt_agent_service_account     = "oci-onm"

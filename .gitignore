@@ -1,0 +1,19 @@
+# Terraform
+**/.terraform/
+**/.terraform.lock.hcl
+**/terraform.tfstate
+**/terraform.tfstate.*
+**/terraform-values.tfvars
+plan.out
+crash.log
+crash.*.log
+
+# Mgmt-agent
+**/mgmt-agent/oci-onm/
+**/*.rsp*
+**/*.tgz
+
+
+.env
+*.log
+.DS_Store

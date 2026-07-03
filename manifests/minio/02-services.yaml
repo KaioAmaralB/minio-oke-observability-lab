@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio-hl
+  namespace: minio-lab
+  labels:
+    app.kubernetes.io/name: minio
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: minio
+  ports:
+    - name: api
+      port: 9000
+      targetPort: api
+    - name: console
+      port: 9001
+      targetPort: console
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio-internal-lb
+  namespace: minio-lab
+  annotations:
+    service.beta.kubernetes.io/oci-load-balancer-internal: "true"
+    oci.oraclecloud.com/load-balancer-type: "lb"
+  labels:
+    app.kubernetes.io/name: minio
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: minio
+  ports:
+    - name: api
+      port: 9000
+      targetPort: api
+    - name: console
+      port: 9001
+      targetPort: console
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio-metrics
+  namespace: minio-lab
+  labels:
+    app.kubernetes.io/name: minio
+    app.kubernetes.io/component: metrics
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: minio
+  ports:
+    - name: metrics
+      port: 9000
+      targetPort: api
+      protocol: TCP

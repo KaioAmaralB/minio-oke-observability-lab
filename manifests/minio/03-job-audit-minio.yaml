@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-audit-minio
+  namespace: minio-lab
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: job-audit-minio
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: mc
+          image: quay.io/minio/mc:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: minio-root
+                  key: MINIO_ROOT_USER
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: minio-root
+                  key: MINIO_ROOT_PASSWORD
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+
+              mc alias set lab \
+                http://minio-metrics.minio-lab.svc.cluster.local:9000 \
+                "$MINIO_ROOT_USER" \
+                "$MINIO_ROOT_PASSWORD"
+
+              mc mb -p lab/audit-test || true
+
+              echo "audit-test $(date -u)" > /tmp/audit-test.txt
+
+              mc cp /tmp/audit-test.txt lab/audit-test/audit-test.txt
+              mc ls lab/audit-test
+              mc stat lab/audit-test/audit-test.txt
+              mc cat lab/audit-test/audit-test.txt >/dev/null
+              mc rm lab/audit-test/audit-test.txt
+
+              echo "Audit stimulus completed."

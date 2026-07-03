@@ -1,0 +1,28 @@
+{
+  "name": "elastic-minio-server",
+  "config": {
+    "connector.class": "io.confluent.connect.elasticsearch.ElasticsearchSinkConnector",
+    "tasks.max": "1",
+
+    "topics": "minio-obs-server",
+
+    "connection.url": "http://elastic-lab-es-http.elastic-lab.svc.cluster.local:9200",
+    "connection.username": "elastic",
+    "connection.password": "<ALTERAR_PARA_SENHA_ELASTIC>",
+
+    "key.ignore": "true",
+    "schema.ignore": "true",
+
+    "external.resource.usage": "DATASTREAM",
+    "topic.to.external.resource.mapping": "minio-obs-server:logs-minio-server",
+
+    "data.stream.timestamp.field": "",
+
+    "behavior.on.malformed.documents": "warn",
+    "errors.tolerance": "all",
+    "errors.log.enable": "true",
+    "errors.log.include.messages": "true",
+
+    "consumer.override.auto.offset.reset": "earliest"
+  }
+}
